@@ -11,6 +11,7 @@ import { adminLessonRoutes, courseLessonRoutes, myRoutes } from '../modules/less
 import { authRoutes } from '../modules/auth/auth.routes';
 import { dashboardRoutes } from '../modules/dashboard/dashboard.routes';
 import { adminOverviewRoutes } from '../modules/dashboard/admin-overview.routes';
+import { adminFormRoutes, formRoutes } from '../modules/forms/form.routes';
 import { ok } from '../utils/http';
 
 export const v1 = Router();
@@ -26,6 +27,8 @@ v1.use('/categories', categoryRoutes);
 v1.use('/courses', courseLessonRoutes, courseRoutes);
 v1.use('/my', myRoutes, dashboardRoutes);
 v1.use('/enquiries', enquiryRoutes);
+// Any website form can post here; see modules/forms/form.service.ts.
+v1.use('/forms', formRoutes);
 v1.use('/site', siteRoutes);
 v1.use('/study-materials', studyRoutes);
 
@@ -41,6 +44,7 @@ admin.use('/categories', adminCategoryRoutes);
 admin.use('/courses', adminCourseRoutes);
 admin.use('/lessons', adminLessonRoutes);
 admin.use('/enquiries', adminEnquiryRoutes);
+admin.use('/forms', adminFormRoutes);
 admin.use('/users', adminUserRoutes);
 admin.use('/faculty', adminContent.faculty);
 admin.use('/testimonials', adminContent.testimonials);

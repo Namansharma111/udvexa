@@ -6,6 +6,7 @@ import { accountLimiter, authLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import { AppError, ok } from '../../utils/http';
 import { Enquiry } from '../enquiries/enquiry.model';
+import { pageOf, recordFormQuietly } from '../forms/form.service';
 import type { UserDoc } from '../users/user.model';
 import * as auth from './auth.service';
 
@@ -31,7 +32,11 @@ function sendSession(req: Request, res: Response, s: { user: UserDoc } & auth.To
 export const authRoutes = Router();
 
 authRoutes.post('/register', authLimiter, validate(registerSchema), async (req, res) => {
-  sendSession(req, res, await auth.register(req.body), 'Your account is ready.', 201);
+  const session = await auth.register(req.body);
+  // Shown on the admin "Forms filled" page. The password is never copied.
+  const { name, email, mobile, currentClass } = req.body;
+  recordFormQuietly({ form: 'student-sign-up', title: 'Student sign-up', page: pageOf(req), user: session.user._id, fields: { Name: name, Email: email, Mobile: mobile, Class: currentClass } });
+  sendSession(req, res, session, 'Your account is ready.', 201);
 });
 authRoutes.post('/login', authLimiter, accountLimiter, validate(loginSchema), async (req, res) => {
   sendSession(req, res, await auth.login(req.body.identifier, req.body.password), 'Logged in.');

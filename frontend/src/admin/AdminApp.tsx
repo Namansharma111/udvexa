@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, ExternalLink, FolderTree, GraduationCap, HelpCircle, Inbox, LayoutDashboard, LogOut, Menu, MessageSquareQuote, Newspaper, Award, PanelsTopLeft, PlayCircle, Trophy, Users, X } from 'lucide-react';
+import { BookOpen, ClipboardList, ExternalLink, FolderTree, GraduationCap, HelpCircle, Inbox, LayoutDashboard, LogOut, Menu, MessageSquareQuote, Newspaper, Award, PanelsTopLeft, PlayCircle, Trophy, Users, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import type { CourseWithCategory } from '@udvexa/shared';
 import { getPage } from '@/api/client';
@@ -11,6 +11,7 @@ import { useToast } from '@/context/ToastContext';
 import { useSeo } from '@/seo/useSeo';
 import { DashboardPage } from './DashboardPage';
 import { EnquiriesPage } from './EnquiriesPage';
+import { FormsPage, useFormSummary } from './FormsPage';
 import { ResourcePage } from './ResourcePage';
 import { SiteContentPage } from './SiteContentPage';
 import { TestResultsPage } from './TestResultsPage';
@@ -24,8 +25,16 @@ function LessonsPage() {
   return <ResourcePage path="lessons" resource={{ ...resources.lessons, filters: [filter, ...(resources.lessons.filters ?? [])] }} />;
 }
 
+/** How many forms nobody has opened yet, beside "Forms filled". */
+function NewForms() {
+  const summary = useFormSummary();
+  const n = summary.data?.reduce((sum, f) => sum + f.unread, 0) ?? 0;
+  return n > 0 ? <span className="ml-auto rounded-full bg-amber px-2 text-xs leading-5 font-bold text-navy" aria-label={`${n} new`}>{n > 99 ? '99+' : n}</span> : null;
+}
+
 const adminNav = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/forms', label: 'Forms filled', icon: ClipboardList },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
   { to: '/admin/users', label: 'Students and staff', icon: Users },
   { to: '/admin/courses', label: 'Courses', icon: BookOpen },
@@ -62,7 +71,10 @@ export function AdminApp() {
         <Link to="/" className="mb-7 hidden px-3 pt-3 lg:block"><Logo /></Link>
         <nav aria-label="Dashboard" className="space-y-0.5">
           {nav.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} end className={({ isActive }) => `${item} ${isActive ? 'bg-tint text-royal' : 'hover:bg-mist'}`}><Icon className="size-[18px]" aria-hidden />{label}</NavLink>
+            <NavLink key={to} to={to} end className={({ isActive }) => `${item} ${isActive ? 'bg-tint text-royal' : 'hover:bg-mist'}`}>
+              <Icon className="size-[18px]" aria-hidden />{label}
+              {to === '/admin/forms' && <NewForms />}
+            </NavLink>
           ))}
         </nav>
         <div className="mt-auto space-y-0.5 border-t border-line pt-4">
@@ -74,6 +86,7 @@ export function AdminApp() {
       <main className="min-w-0 p-5 sm:p-8 lg:p-10">
         <Routes>
           {isAdmin && <Route index element={<DashboardPage />} />}
+          {isAdmin && <Route path="forms" element={<FormsPage />} />}
           {isAdmin && <Route path="enquiries" element={<EnquiriesPage />} />}
           {isAdmin && <Route path="site" element={<SiteContentPage />} />}
           {isAdmin && <Route path="usat" element={<UsatAdminPage />} />}

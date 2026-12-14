@@ -281,6 +281,41 @@ export const callbackSchema = z.object({
   website: z.string().max(200).default(''),
 });
 
+/* ---------- Forms filled on the website ---------- */
+
+/**
+ * Any form on the website can send its answers to POST /forms/:form and they appear in the admin "Forms filled" page.
+ * `:form` is a short web-style name such as "contact-us". `fields` maps each question, as the visitor saw it, to the answer.
+ */
+export const FORM_KEY = /^[a-z0-9]+(?:-[a-z0-9]+){0,5}$/;
+export const FORM_LIMITS = { fields: 30, label: 60, value: 2000 } as const;
+export const websiteFormSchema = z.object({
+  title: text('the form name', 80, 2),
+  /** The page the form was filled on, such as /contact. */
+  page: z.string().trim().max(200).regex(/^(\/[^\s]*)?$/, 'Give the page as a path such as /contact').default(''),
+  fields: z.record(
+    z.string().trim().min(1, 'Every question needs a label').max(FORM_LIMITS.label, `Keep labels under ${FORM_LIMITS.label} characters`),
+    z.union([z.string(), z.number(), z.boolean()]).transform((v) => String(v).trim()).pipe(z.string().max(FORM_LIMITS.value, `Keep answers under ${FORM_LIMITS.value} characters`)),
+  ).refine((f) => Object.keys(f).length >= 1, 'The form is empty')
+    .refine((f) => Object.keys(f).length <= FORM_LIMITS.fields, `A form can have at most ${FORM_LIMITS.fields} questions`)
+    .refine((f) => Object.values(f).some(Boolean), 'Fill in at least one answer'),
+  website: z.string().max(200).default(''),
+});
+export interface FormField { label: string; value: string }
+export interface FormSubmission extends Doc {
+  form: string;
+  title: string;
+  page: string;
+  fields: FormField[];
+  /** Picked out of the answers, for searching and quick contact. */
+  name: string; mobile: string; email: string;
+  isRead: boolean;
+  /** Set when the same answers are also an enquiry, so they can be followed up on the Enquiries page. */
+  enquiry: string | null;
+}
+export interface FormSummary { form: string; title: string; total: number; unread: number; last: string }
+export const formReadSchema = z.object({ isRead: z.boolean() });
+
 /* ---------- Study material ---------- */
 
 export const STUDY_CATEGORIES = [

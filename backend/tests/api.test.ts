@@ -333,6 +333,74 @@ test('callback requests are validated and stored', async () => {
   assert.match(list.data[0].message, /Evening/);
 });
 
+test('every website form lands in "Forms filled", including new forms nobody set up', async () => {
+  const { FormSubmission } = await import('../src/modules/forms/form.model');
+  const { syncEnquiryForms } = await import('../src/modules/forms/form.service');
+  const { Enquiry } = await import('../src/modules/enquiries/enquiry.model');
+  const settle = () => new Promise((r) => setTimeout(r, 150)); // copies are saved just after the reply
+
+  // A brand-new form, with no backend code of its own.
+  const fields = { 'Your name': 'Franchise Person', Mobile: '9876500011', City: 'Kota', 'Has premises': true };
+  const sent = await call('POST', '/forms/franchise-enquiry', { body: { title: 'Franchise enquiry', page: '/franchise', fields }, headers: { referer: 'https://evil.example/x' } });
+  assert.equal(sent.status, 201);
+  assert.equal((await call('POST', '/forms/Bad_Name!', { body: { title: 'X form', fields } })).status, 404);
+  assert.equal((await call('POST', '/forms/empty-form', { body: { title: 'Empty form', fields: {} } })).status, 422);
+  assert.equal((await call('POST', '/forms/too-long', { body: { title: 'Long form', fields: { Note: 'x'.repeat(2001) } } })).status, 422);
+  assert.equal((await call('POST', '/forms/many', { body: { title: 'Many', fields: Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`Q${i}`, 'a'])) } })).status, 422);
+  assert.equal((await call('POST', '/forms/nested', { body: { title: 'Nested', fields: { Q: { $gt: '' } } } })).status, 422);
+  const bot = await call('POST', '/forms/franchise-enquiry', { body: { title: 'Franchise enquiry', fields, website: 'spam' } });
+  assert.equal(bot.status, 201);
+  assert.equal(await FormSubmission.countDocuments({ form: 'franchise-enquiry' }), 1, 'the honeypot stores nothing');
+
+  // Forms with their own routes are copied in too; sign-up never copies the password.
+  await call('POST', '/enquiries', { body: { ...enquiry, type: 'demo', studentName: 'Demo Seeker', mobile: '9876500022' } });
+  await call('POST', '/auth/register', { body: { ...student, email: 'forms@example.test', mobile: '9876500033' } });
+  await settle();
+  const signUp = await FormSubmission.findOne({ form: 'student-sign-up', email: 'forms@example.test' }).lean();
+  assert.ok(signUp);
+  assert.doesNotMatch(JSON.stringify(signUp), /password1/);
+
+  // Admin only.
+  assert.equal((await call('GET', '/admin/forms')).status, 401);
+  const studentToken = (await call('POST', '/auth/login', { body: { identifier: 'forms@example.test', password: 'password1' } })).json.data.accessToken;
+  assert.equal((await call('GET', '/admin/forms/summary', { token: studentToken })).status, 403);
+
+  // The summary lists each form by itself, so a new form needs no admin change.
+  const summary = (await call('GET', '/admin/forms/summary', { token: adminToken })).json.data;
+  const franchise = summary.find((s: any) => s.form === 'franchise-enquiry');
+  assert.deepEqual([franchise.title, franchise.total, franchise.unread], ['Franchise enquiry', 1, 1]);
+  assert.ok(summary.some((s: any) => s.form === 'free-demo'));
+
+  const list = (await call('GET', '/admin/forms?form=franchise-enquiry', { token: adminToken })).json;
+  const item = list.data[0];
+  assert.equal(item.name, 'Franchise Person');
+  assert.equal(item.mobile, '9876500011');
+  assert.equal(item.page, '/franchise');
+  assert.deepEqual(item.fields.map((f: any) => f.label), ['Your name', 'Mobile', 'City', 'Has premises']);
+  assert.equal(item.fields[3].value, 'true');
+  assert.equal((await call('GET', '/admin/forms?q=Kota', { token: adminToken })).json.meta.total, 1, 'answers are searchable');
+
+  assert.equal((await call('PATCH', `/admin/forms/${item.id}`, { token: adminToken, body: { isRead: true } })).json.data.isRead, true);
+  assert.equal((await call('GET', '/admin/forms?isRead=false&form=franchise-enquiry', { token: adminToken })).json.meta.total, 0);
+  await call('POST', '/admin/forms/read-all', { token: adminToken });
+  assert.equal(await FormSubmission.countDocuments({ isRead: false }), 0);
+
+  // Deleting an enquiry removes its copy; old enquiries are copied once, keeping their date.
+  const demo = (await call('GET', '/admin/enquiries?q=Demo Seeker', { token: adminToken })).json.data[0];
+  await call('DELETE', `/admin/enquiries/${demo.id}`, { token: adminToken });
+  assert.equal(await FormSubmission.countDocuments({ enquiry: demo.id }), 0);
+  const old = await Enquiry.create({ ...enquiry, type: 'contact', studentName: 'Old Contact', createdAt: new Date('2025-01-02T10:00:00Z') });
+  await syncEnquiryForms();
+  await syncEnquiryForms();
+  const copies = await FormSubmission.find({ enquiry: old._id }).lean();
+  assert.equal(copies.length, 1);
+  assert.equal((copies[0] as any).createdAt.toISOString(), '2025-01-02T10:00:00.000Z');
+  assert.equal((copies[0] as any).form, 'contact');
+
+  assert.equal((await call('DELETE', `/admin/forms/${item.id}`, { token: adminToken })).status, 200);
+  assert.equal((await call('DELETE', `/admin/forms/${item.id}`, { token: adminToken })).status, 404);
+});
+
 test('study material PDFs upload, open, download and are removed with their entry', async () => {
   assert.equal((await call('POST', '/admin/study-materials', { body: { title: 'x', category: 'neet' } })).status, 401);
   assert.equal((await call('POST', '/admin/study-materials', { token: adminToken, body: { title: 'State notes', category: 'state-board' } })).status, 422);
@@ -371,7 +439,7 @@ test('site content saves valid changes and refuses invalid ones', async () => {
 test('admins cannot lock themselves out, and deactivated accounts lose access at once', async () => {
   const users = (await call('GET', '/admin/users', { token: adminToken })).json.data;
   const me = users.find((u: any) => u.role === 'admin');
-  const other = users.find((u: any) => u.role === 'student');
+  const other = users.find((u: any) => u.email === student.email);
   assert.equal((await call('PUT', `/admin/users/${me.id}`, { token: adminToken, body: { ...me, role: 'student' } })).status, 400);
   const token = (await call('POST', '/auth/login', { body: { identifier: student.email, password: 'password1' } })).json.data.accessToken;
   assert.equal((await call('PUT', `/admin/users/${other.id}`, { token: adminToken, body: { ...other, isActive: false } })).status, 200);

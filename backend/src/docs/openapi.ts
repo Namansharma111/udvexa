@@ -53,6 +53,12 @@ route('post', '/enquiries', 'Enquiries', 'Send an enquiry or demo request', { bo
 route('get', '/admin/stats', 'Admin', 'Dashboard figures', { secured: true });
 route('get', '/admin/overview', 'Admin', 'Admin dashboard: students, activity, classes, tests and enquiries', { secured: true });
 route('post', '/enquiries/callback', 'Enquiries', 'Request a callback');
+route('post', '/forms/{form}', 'Forms', 'Send any website form: { title, page, fields: { question: answer } }. It appears on the admin "Forms filled" page');
+route('get', '/admin/forms/summary', 'Admin', 'Each form that has been filled, with totals and how many are new', { secured: true });
+route('get', '/admin/forms', 'Admin', 'Forms filled (filter with ?form=, ?isRead=, search with ?q=)', { secured: true });
+route('patch', '/admin/forms/{id}', 'Admin', 'Mark a filled form as read or new: { isRead }', { secured: true });
+route('post', '/admin/forms/read-all', 'Admin', 'Mark every new form as read (only one form with ?form=)', { secured: true });
+route('delete', '/admin/forms/{id}', 'Admin', 'Delete a filled form', { secured: true });
 route('get', '/study-materials', 'Study material', 'List published study material (filter with ?category=)');
 route('get', '/study-materials/{id}/file', 'Study material', 'Open a study material PDF (add ?download=1 to save it)');
 route('post', '/admin/study-materials/{id}/file', 'Admin', 'Upload a study material PDF (multipart field "file", up to 20 MB)', { secured: true });

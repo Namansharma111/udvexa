@@ -8,6 +8,8 @@ import { validate } from '../../middleware/validate';
 import { sendEmail } from '../../services/email';
 import { listResource, type Resource } from '../../utils/crud';
 import { created, notFound, ok } from '../../utils/http';
+import { FormSubmission } from '../forms/form.model';
+import { enquiryForm, pageOf, recordFormQuietly } from '../forms/form.service';
 import { Enquiry } from './enquiry.model';
 
 export const enquiryRoutes = Router();
@@ -19,6 +21,7 @@ enquiryRoutes.post('/', validate(enquirySchema), enquiryLimiter, optionalAuth, a
   if (website) return created(res, null, thanks); // honeypot filled in: look successful, store nothing
 
   const enquiry = await Enquiry.create({ ...data, user: req.user?._id ?? null });
+  recordFormQuietly({ ...enquiryForm(enquiry), page: pageOf(req) });
   const label = data.type === 'demo' ? 'demo request' : data.type === 'enrol' ? 'enrolment request' : data.type === 'usat' ? 'USAT registration' : 'enquiry';
   void sendEmail({
     to: env.ENQUIRY_NOTIFY_TO,
@@ -38,6 +41,7 @@ enquiryRoutes.post('/callback', validate(callbackSchema), enquiryLimiter, option
   if (website) return created(res, null, thanks);
   const message = preferredTime ? `Preferred time to call: ${preferredTime}` : 'Any time';
   const enquiry = await Enquiry.create({ ...data, type: 'callback', message, user: req.user?._id ?? null });
+  recordFormQuietly({ ...enquiryForm(enquiry), page: pageOf(req) });
   void sendEmail({
     to: env.ENQUIRY_NOTIFY_TO,
     subject: `Callback request: ${data.interestedCourse}`,
@@ -63,5 +67,6 @@ adminEnquiryRoutes.delete('/:id', async (req, res) => {
   const id = String(req.params.id);
   const doc = isValidObjectId(id) ? await Enquiry.findByIdAndDelete(id) : null;
   if (!doc) throw notFound('Enquiry');
+  await FormSubmission.deleteMany({ enquiry: doc._id });
   ok(res, null, 'Enquiry deleted.');
 });
