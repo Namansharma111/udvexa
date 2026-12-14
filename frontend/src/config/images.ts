@@ -2,7 +2,7 @@
  * EVERY PHOTO ON THE WEBSITE IS LISTED HERE.
  *
  * These are dummy photos from Unsplash. To replace one:
- *   1. Put your photo in  apps/web/public/images  (for example  hero.jpg).
+ *   1. Put your photo in  frontend/public/images  (for example  hero.jpg).
  *   2. Change its line below to:  photo('/images/hero.jpg', 'What the photo shows')
  *
  * A course, category or teacher photo added in the admin dashboard always wins over the one here.
@@ -31,7 +31,7 @@ export const images = {
 
   /* Homepage */
   banner: unsplash('1723288907604-a484edda02d3', 'A student with a backpack', 'center 30%'),
-  /** Homepage hero. Swap the file in apps/web/public/images to change it (a wide WebP, about 1100 x 620 px). */
+  /** Homepage hero. Swap the file in frontend/public/images to change it (a wide WebP, about 1100 x 620 px). */
   hero: photo('/images/hero-students.webp', 'Udvexa students in green and navy polo shirts cheering together'),
   why: unsplash('1637589316488-6d4c41b335cd', 'Two students reading from the same book', '70% center'),
   liveClass: unsplash('1719159381916-062fa9f435a6', 'Students at their desks in a bright classroom'),

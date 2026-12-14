@@ -56,7 +56,7 @@ for (const a of accounts) {
   lines.push(`${a.label}  (open ${a.url} after logging in)`, `  Email:    ${a.email}`, `  Mobile:   ${a.mobile}`, `  Password: ${pass}`, ...(a.role === 'student' ? [`  Roll no.: ${user.rollNumber ?? '(given on first visit)'}`, `  Course:   ${course?.title ?? 'none published yet'}`] : []), '');
 }
 
-const file = fileURLToPath(new URL('../../../../DEMO-LOGINS.txt', import.meta.url));
+const file = fileURLToPath(new URL('../../../DEMO-LOGINS.txt', import.meta.url));
 writeFileSync(file, lines.join('\n'), { mode: 0o600 });
 console.log(`Demo admin and demo student are ready. Logins written to ${file}`);
 await mongoose.disconnect();

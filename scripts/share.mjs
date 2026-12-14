@@ -9,7 +9,7 @@ import compression from 'compression';
 import express from 'express';
 
 const PORT = 4180;
-const dist = fileURLToPath(new URL('../apps/web/dist', import.meta.url));
+const dist = fileURLToPath(new URL('../frontend/dist', import.meta.url));
 
 // Everything a visitor can call. Anything not listed is refused.
 const READ = /^\/api\/v1\/(categories|courses|faculty|achievements|testimonials|faqs|blogs?|posts|site|site-content)(\/|$)/;
