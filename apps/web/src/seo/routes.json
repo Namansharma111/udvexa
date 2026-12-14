@@ -1,0 +1,15 @@
+{
+  "/": { "title": "Udvexa | JEE, NEET and Foundation courses", "description": "Structured courses, expert guidance and regular practice for JEE, NEET and Classes 6 to 10." },
+  "/about": { "title": "About us | Udvexa", "description": "Udvexa helps students prepare for JEE, NEET and school through clear teaching and structured learning." },
+  "/courses": { "title": "All courses | Udvexa", "description": "Browse every Udvexa course for JEE, NEET and Foundation Classes 6 to 10." },
+  "/usat": { "title": "USAT scholarship test | Udvexa", "description": "Register for USAT, the Udvexa Scholarship Admission Test for Classes 6 to 12 and droppers. Take it online or at a centre." },
+  "/why-udvexa": { "title": "Why Udvexa | Udvexa", "description": "How Udvexa teaches: concepts first, steady practice, regular tests and personal mentoring." },
+  "/results": { "title": "Results and achievements | Udvexa", "description": "Verified results and achievements of Udvexa students." },
+  "/faculty": { "title": "Our faculty | Udvexa", "description": "Meet the teachers who guide Udvexa students through JEE, NEET and Foundation courses." },
+  "/contact": { "title": "Contact us | Udvexa", "description": "Send an enquiry, book a free demo class or get in touch with the Udvexa team." },
+  "/blog": { "title": "Blog | Udvexa", "description": "Practical advice on studying, revision and exam preparation for JEE, NEET and school." },
+  "/privacy-policy": { "title": "Privacy policy | Udvexa", "description": "How Udvexa collects, uses and protects personal information." },
+  "/terms": { "title": "Terms and conditions | Udvexa", "description": "Terms for using the Udvexa website and courses." },
+  "/login": { "title": "Log in | Udvexa", "description": "Log in to your Udvexa account." },
+  "/register": { "title": "Create an account | Udvexa", "description": "Create your Udvexa student account." }
+}

@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /account
+Disallow: /reset-password
+
+Sitemap: https://www.udvexa.com/sitemap.xml

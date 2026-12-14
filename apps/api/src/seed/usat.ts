@@ -1,0 +1,46 @@
+/** Starting content for the USAT page. Dates, fees and scholarship amounts are demo values for the institute to replace. */
+export const usatContent = {
+  isOpen: true,
+  isDemo: true,
+  name: 'USAT 2027',
+  tagline: 'Take one test, find out where you stand, and earn a scholarship on your Udvexa course fee.',
+  about: 'USAT, the Udvexa Scholarship Admission Test, is our entrance and scholarship test for students joining in Classes 6 to 12 and for droppers.\n\nIt checks what you already understand in the subjects of your goal: NEET, JEE or Foundation. Your score decides the scholarship you can use on an Udvexa classroom or online course. Taking USAT does not oblige you to join.',
+  eligibility: 'Students moving into Classes 6 to 12, and students who have passed Class 12.',
+  language: 'English',
+  maxScholarship: 'Up to 50% off tuition',
+  registrationFee: 100,
+  originalFee: 300,
+  feeNote: 'Paid when your registration is confirmed. Nothing is charged on this page.',
+  highlights: [
+    { title: 'Scholarship on your fee', text: 'Your score decides how much of the tuition fee you do not have to pay.' },
+    { title: 'Know where you stand', text: 'See which chapters you are strong in and which need work, before classes begin.' },
+    { title: 'Take it from home', text: 'Sit the test online or at an Udvexa centre, whichever is easier for you.' },
+    { title: 'Priority batch seats', text: 'Scholarship holders choose their batch timing before seats fill up.' },
+  ],
+  testDates: [
+    { date: 'Sunday, 17 January 2027', mode: 'Online and at centre', lastDate: '14 January 2027' },
+    { date: 'Sunday, 7 February 2027', mode: 'Online and at centre', lastDate: '4 February 2027' },
+    { date: 'Sunday, 7 March 2027', mode: 'Online only', lastDate: '4 March 2027' },
+  ],
+  pattern: [
+    { goal: 'NEET', classes: 'Class 11, Class 12 and droppers', subjects: 'Physics, Chemistry, Biology', format: '90 multiple-choice questions, 2 hours' },
+    { goal: 'JEE', classes: 'Class 11, Class 12 and droppers', subjects: 'Physics, Chemistry, Mathematics', format: '75 multiple-choice questions, 2 hours' },
+    { goal: 'Foundation', classes: 'Classes 6 to 10', subjects: 'Mathematics, Science, Mental Ability', format: '60 multiple-choice questions, 90 minutes' },
+  ],
+  slabs: [
+    { score: '90% and above', scholarship: '50% off tuition' },
+    { score: '80% to 89%', scholarship: '35% off tuition' },
+    { score: '70% to 79%', scholarship: '25% off tuition' },
+    { score: '60% to 69%', scholarship: '15% off tuition' },
+    { score: '50% to 59%', scholarship: '10% off tuition' },
+  ],
+  resultNote: 'Results are sent by SMS and email within a week of the test date. You can then use your scholarship when you enrol in the session it was issued for.',
+  faqs: [
+    { question: 'What is USAT?', answer: 'USAT is the Udvexa Scholarship Admission Test. It helps us place you in the right batch and decides the scholarship you can use on your course fee.' },
+    { question: 'Do I have to take USAT to join Udvexa?', answer: 'No. You can join without it. USAT is the way to earn a scholarship on the tuition fee.' },
+    { question: 'Can I take the test from home?', answer: 'Yes. Choose "Online at home" when you register. You need a laptop or phone with a steady internet connection.' },
+    { question: 'Which syllabus is the test based on?', answer: 'Questions come from your current class. If you are moving into Class 11, for example, the test covers Class 10.' },
+    { question: 'How do I use my scholarship?', answer: 'Tell our team your USAT reference when you enrol. The scholarship is taken off the tuition fee of your course.' },
+    { question: 'Who can I ask about USAT?', answer: 'Call or message us using the details on the Contact page, or send an enquiry from this page.' },
+  ],
+};

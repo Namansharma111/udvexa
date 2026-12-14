@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+
+# Demo account passwords, written by npm run demo:logins
+DEMO-LOGINS.txt
+
+# Local tooling and test captures
+.claude/settings.local.json
+.playwright-mcp/
+# Local MongoDB data
+.mongo/
+.data/

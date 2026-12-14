@@ -1,0 +1,49 @@
+{
+  "name": "@udvexa/api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/server.ts",
+    "seed": "tsx src/seed/run.ts",
+    "demo:logins": "tsx src/seed/demo-logins.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-force-exit tests/*.test.ts",
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --packages=external --alias:@udvexa/shared=../../packages/shared/src/index.ts --outfile=dist/server.js && esbuild src/seed/run.ts --bundle --platform=node --format=esm --packages=external --alias:@udvexa/shared=../../packages/shared/src/index.ts --outfile=dist/seed.js",
+    "start": "node dist/server.js",
+    "start:seed": "node dist/seed.js"
+  },
+  "dependencies": {
+    "@udvexa/shared": "*",
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.4",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.6",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/compression": "^1.8.1",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/swagger-ui-express": "^4.1.8",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
