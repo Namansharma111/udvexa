@@ -14,3 +14,7 @@ DEMO-LOGINS.txt
 # Local MongoDB data
 .mongo/
 .data/
+
+# Preview link tool (downloaded from Cloudflare) and the current link
+.tools/
+PREVIEW-LINK.txt

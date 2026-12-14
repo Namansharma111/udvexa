@@ -13,7 +13,7 @@ const dist = fileURLToPath(new URL('../frontend/dist', import.meta.url));
 
 // Everything a visitor can call. Anything not listed is refused.
 const READ = /^\/api\/v1\/(categories|courses|faculty|achievements|testimonials|faqs|blogs?|posts|site|site-content)(\/|$)/;
-const WRITE = /^\/api\/v1\/enquiries(\/callback)?\/?$/;
+const WRITE = /^\/api\/v1\/(enquiries(\/callback)?|forms\/[a-z0-9-]{1,60})\/?$/;
 
 const app = express();
 app.disable('x-powered-by');
